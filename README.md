@@ -56,16 +56,16 @@ A controller and touch screens work too.
 
 ## 📊 Play stats & privacy
 
-The game counts plays anonymously so we can see how it's doing: your name, a country guessed from your time zone
+The game keeps simple play stats (no account or sign-up involved): the name you type, a country guessed from your time zone
 (never your location or IP address), device type, operating system, browser and play time.
 **Public totals, with no names,** are at [/playstats](https://egeozgul.github.io/wicklight/playstats/).
-To turn this off, open **Settings → Share anonymous play stats**.
+Only the developer sees the names. To turn stats off, open **Settings → Share play stats**.
 
 ## 🛠️ How it's made
 
 Written from scratch in **C++** and compiled to **WebAssembly** with a custom **WebGL2** renderer.
 The game server is the same C++ code, built a second time to run in a Web Worker. Players connect browser to browser over **WebRTC**.
-A small **Firebase** database only does matchmaking and stores shared worlds.
+A small **Firebase** database handles matchmaking, shared worlds and play stats. Gameplay itself never passes through it.
 
 ---
 
