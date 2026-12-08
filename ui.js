@@ -265,7 +265,9 @@
     WL.on('netStatus', (t) => { $('loadtext').textContent = t; });
     WL.on('netWarn', (t) => { addChat(t, 'sys'); toast(t, 1); });
     WL.on('netHosting', (r) => {
-      const link = location.origin + location.pathname + '?join=' + r.code;
+      // inside itch.io's iframe the page URL is not shareable: invite to the public build instead
+      const home = /(^|\.)itch\.(zone|io)$/.test(location.hostname) ? 'https://egeozgul.github.io/wicklight/' : location.origin + location.pathname;
+      const link = home + '?join=' + r.code;
       const b = WL.mount('<div id="roombadge" title="Click to copy an invite link">Room <b></b><small></small></div>');
       b.querySelector('b').textContent = r.code;
       b.querySelector('small').textContent = r.name + ' \u00b7 click to copy invite link';

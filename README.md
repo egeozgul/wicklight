@@ -7,9 +7,11 @@
 The sun has gone out. Carry your Lumen down through the strata, drive back the Gloom,
 relight the three ancient Shrines and bring the dawn home, together.
 
-### [▶ Play now](https://egeozgul.github.io/wicklight/) · [📊 Play stats](https://egeozgul.github.io/wicklight/playstats/)
+### [▶ Play now](https://egeozgul.github.io/wicklight/) · [🎬 Trailer & tour](https://egeozgul.github.io/wicklight/about/) · [📊 Play stats](https://egeozgul.github.io/wicklight/playstats/)
 
-<img src="media/balloon.jpg" alt="A Lantern Balloon beside the Sunspire, with forest and coast below" width="860">
+<a href="https://egeozgul.github.io/wicklight/about/#trailer"><img src="media/trailer.jpg" alt="Wicklight trailer: watch it on the game's page" width="860"></a>
+
+<sub>▶ Click for the 30-second trailer</sub>
 
 </div>
 

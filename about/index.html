@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wicklight: The Long Night · Co-op voxel survival in your browser</title>
+<meta name="description" content="Wicklight is a free co-op voxel survival game that runs in your browser. Build and fly your own aircraft, explore floating islands and survive the long night, alone or with up to five friends.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wicklight">
+<meta property="og:title" content="Wicklight: The Long Night">
+<meta property="og:description" content="Co-op voxel survival in your browser. Build and fly your own aircraft, explore floating islands, survive the long night. Free, no download.">
+<meta property="og:url" content="https://egeozgul.github.io/wicklight/about/">
+<meta property="og:image" content="https://egeozgul.github.io/wicklight/media/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:video" content="https://egeozgul.github.io/wicklight/media/trailer.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://egeozgul.github.io/wicklight/media/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 1l5 7-5 7-5-7z%22 fill=%22%23f5b94a%22/%3E%3C/svg%3E">
+<style>
+:root { --bg: #07090e; --bg-2: #0e1119; --card: #141823; --line: rgba(255, 220, 160, 0.14); --text: #efe9df; --muted: #a49d91;
+  --gold: #ffcf7a; --gold-2: #ffad42; --serif: "Cinzel", "Trajan Pro", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", sans-serif; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--gold); }
+img, video { display: block; max-width: 100%; }
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+/* hero */
+.hero { position: relative; min-height: min(92vh, 860px); display: grid; align-items: end; overflow: hidden; isolation: isolate; }
+.hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(7, 9, 14, .15) 0%, rgba(7, 9, 14, .25) 45%, rgba(7, 9, 14, .92) 88%, var(--bg) 100%),
+              linear-gradient(90deg, rgba(7, 9, 14, .6), transparent 60%); }
+.hero .wrap { width: 100%; padding-bottom: 64px; }
+.logo { margin: 0; font: 700 clamp(34px, 10.5vw, 132px)/0.95 var(--serif); letter-spacing: 0.12em; white-space: nowrap;
+  background: linear-gradient(180deg, #fff3d8, var(--gold) 55%, #e58a2e); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .55)); }
+.sub { margin: 10px 0 0; font: 500 clamp(16px, 2vw, 24px)/1 var(--serif); letter-spacing: .32em; text-transform: uppercase; color: #fff; opacity: .9; }
+.pitch { max-width: 560px; margin: 22px 0 0; font-size: clamp(17px, 1.6vw, 20px); color: #e6dfd3; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 28px; border-radius: 10px; text-decoration: none; font-weight: 800;
+  letter-spacing: .16em; text-transform: uppercase; font-size: 15px; transition: transform .15s, box-shadow .15s; }
+.btn.play { color: #261503; background: linear-gradient(180deg, #ffe0a0, var(--gold-2)); box-shadow: 0 8px 30px rgba(255, 170, 70, .35); }
+.btn.play:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(255, 170, 70, .5); }
+.btn.ghost { color: var(--text); border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .35); backdrop-filter: blur(6px); }
+.btn.ghost:hover { border-color: var(--gold); }
+.note { color: #cfc6b8; font-size: 14px; text-shadow: 0 1px 6px #000; }
+
+/* sections */
+section { padding: 88px 0; }
+h2 { margin: 0 0 12px; font: 700 clamp(28px, 3.4vw, 42px)/1.15 var(--serif); letter-spacing: .06em; color: var(--gold); }
+.lead { margin: 0 0 40px; max-width: 680px; color: var(--muted); font-size: 18px; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-top: -30px; position: relative; }
+.facts div { background: var(--bg-2); padding: 20px 22px; }
+.facts b { display: block; font: 700 22px/1.2 var(--serif); color: var(--text); letter-spacing: .04em; }
+.facts span { color: var(--muted); font-size: 14px; }
+
+.feature { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; margin-bottom: 80px; }
+.feature:last-child { margin-bottom: 0; }
+.feature.flip { grid-template-columns: 1fr 1.25fr; }
+.feature.flip .media { order: 2; }
+.media { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 70px rgba(0, 0, 0, .55); aspect-ratio: 16 / 9; background: #111; }
+.media video { width: 100%; height: 100%; object-fit: cover; }
+.feature h3 { margin: 0 0 10px; font: 700 28px/1.2 var(--serif); letter-spacing: .04em; }
+.feature p { margin: 0; color: var(--muted); }
+.kicker { display: block; margin-bottom: 8px; color: var(--gold-2); font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+
+.planes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.plane { padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, var(--card), var(--bg-2)); }
+.plane .ic { font-size: 30px; }
+.plane h3 { margin: 10px 0 2px; font: 700 21px/1.2 var(--serif); letter-spacing: .04em; }
+.plane .seats { color: var(--gold); font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.plane p { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+
+.ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.way { padding: 28px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-2); }
+.way .n { font: 700 14px/1 var(--sans); color: #261503; background: var(--gold); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+.way h3 { margin: 16px 0 8px; font-size: 20px; }
+.way p { margin: 0; color: var(--muted); font-size: 15px; }
+code { font: 600 .92em ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(255, 255, 255, .07); padding: 2px 6px; border-radius: 5px; color: var(--text); }
+
+.trailer { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 90px rgba(0, 0, 0, .6); }
+.trailer video { width: 100%; aspect-ratio: 16 / 9; background: #000; }
+
+.alt { background: linear-gradient(180deg, var(--bg), var(--bg-2) 30%, var(--bg-2) 70%, var(--bg)); }
+.final { text-align: center; padding: 120px 0; background: radial-gradient(700px 320px at 50% 40%, rgba(255, 170, 70, .18), transparent 70%); }
+.final .cta { justify-content: center; }
+.final p { color: var(--muted); margin: 0 auto; max-width: 560px; }
+footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
+footer a { color: var(--muted); }
+footer a:hover { color: var(--gold); }
+
+@media (max-width: 900px) {
+  .facts { grid-template-columns: repeat(2, 1fr); }
+  .feature, .feature.flip { grid-template-columns: 1fr; gap: 22px; margin-bottom: 56px; }
+  .feature.flip .media { order: 0; }
+  .planes { grid-template-columns: repeat(2, 1fr); }
+  .ways { grid-template-columns: 1fr; }
+  section { padding: 64px 0; }
+}
+@media (max-width: 520px) { .planes { grid-template-columns: 1fr; } .btn { width: 100%; justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <video id="herovid" src="../media/swallow.mp4" poster="../media/swallow-poster.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="wrap">
+    <h1 class="logo">WICKLIGHT</h1>
+    <p class="sub">The Long Night</p>
+    <p class="pitch">The sun has gone out. Carry your light into the dark, build aircraft, explore a world of floating islands and bring the dawn home with your friends.</p>
+    <div class="cta">
+      <a class="btn play" href="../">▶ Play free now</a>
+      <a class="btn ghost" href="#trailer">Watch the trailer</a>
+    </div>
+    <p class="note" style="margin-top:14px">Runs in your browser · no download, no account</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="facts">
+    <div><b>Free</b><span>in any modern browser</span></div>
+    <div><b>1–5 players</b><span>solo or co-op</span></div>
+    <div><b>4 aircraft</b><span>that you build yourself</span></div>
+    <div><b>Offline too</b><span>solo works with no connection</span></div>
+  </div>
+</div>
+
+<section id="trailer">
+  <div class="wrap">
+    <h2>See it in motion</h2>
+    <p class="lead">Thirty seconds of flying, sailing and drifting, all captured in game.</p>
+    <div class="trailer"><video src="../media/trailer.mp4" poster="../media/trailer.jpg" controls preload="none" playsinline></video></div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="feature">
+      <div class="media"><video data-src="../media/balloon.mp4" poster="../media/balloon-poster.jpg" muted loop playsinline></video></div>
+      <div>
+        <span class="kicker">Explore</span>
+        <h3>A world above and below</h3>
+        <p>Forests, coasts, ravines and islands that hang in the sky. Below the surface the strata go three layers deep, with caves, ruins and lost caches, and the creatures get harder the deeper you dig.</p>
+      </div>
+    </div>
+    <div class="feature flip">
+      <div class="media"><video data-src="../media/heron.mp4" poster="../media/heron-poster.jpg" muted loop playsinline></video></div>
+      <div>
+        <span class="kicker">Build &amp; fly</span>
+        <h3>Your own aircraft</h3>
+        <p>Craft a plane, right-click to launch it and take off. The Heron flying boat skims across the water before it lifts off. Friends can climb into a spare seat and ride along.</p>
+      </div>
+    </div>
+    <div class="feature">
+      <div class="media"><video data-src="../media/night.mp4" poster="../media/night-poster.jpg" muted loop playsinline></video></div>
+      <div>
+        <span class="kicker">Survive</span>
+        <h3>Light is life</h3>
+        <p>Torches, lanterns and beacons push back the Gloom. Let your Lumen run out and the dark closes in. Relight the three ancient Shrines to bring the dawn back.</p>
+      </div>
+    </div>
+    <div class="feature flip">
+      <div class="media"><video data-src="../media/cockpit.mp4" poster="../media/cockpit-poster.jpg" muted loop playsinline></video></div>
+      <div>
+        <span class="kicker">Together</span>
+        <h3>Play with up to five friends</h3>
+        <p>One player hosts from their own browser and gets a room code. Everyone else types the code and they're in. You don't need to rent a server or make an account.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Four ways to fly</h2>
+    <p class="lead">Every player can build all four. Each one handles differently.</p>
+    <div class="planes">
+      <div class="plane"><div class="ic">🛩️</div><h3>Flyer</h3><div class="seats">2 seats</div><p>The original: slow and forgiving. It's the best one to learn on.</p></div>
+      <div class="plane"><div class="ic">🐦</div><h3>Swallow</h3><div class="seats">2 seats</div><p>A fast, nimble taildragger for skimming the treetops.</p></div>
+      <div class="plane"><div class="ic">🦢</div><h3>Heron</h3><div class="seats">4 seats</div><p>A flying boat that takes off from water or land.</p></div>
+      <div class="plane"><div class="ic">🎈</div><h3>Lantern Balloon</h3><div class="seats">5 seats</div><p>It has no engine. Pick a height and ride the wind.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Pick how you play</h2>
+    <p class="lead">The whole game runs in your browser tab, server included.</p>
+    <div class="ways">
+      <div class="way"><div class="n">1</div><h3>Play solo</h3><p>Your world is saved in your browser. After the first visit it works even with no internet connection.</p></div>
+      <div class="way"><div class="n">2</div><h3>Host for friends</h3><p>Your browser becomes the server and shows a room code like <code>K7M2QP</code>. Click it to copy an invite link.</p></div>
+      <div class="way"><div class="n">3</div><h3>Join with a code</h3><p>Type a friend's code and connect straight to their browser. Shared worlds are saved online, so anyone in the group can host next time.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Every torch counts</h2>
+    <p>Free to play right now. It works with keyboard and mouse, a controller or a touch screen.</p>
+    <div class="cta" style="margin-top:30px">
+      <a class="btn play" href="../">▶ Play Wicklight</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Wicklight: The Long Night · made from scratch in C++, WebAssembly and WebGL2</span>
+    <span><a href="../">Play</a> · <a href="../playstats/">Play stats</a> · <a href="https://github.com/egeozgul/wicklight">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+// Clip videos load and play only while on screen, so the page stays light on mobile data.
+(() => {
+  const vids = document.querySelectorAll('video[data-src]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { const h = document.getElementById('herovid'); h.removeAttribute('autoplay'); h.pause(); }
+  if (!('IntersectionObserver' in window)) { vids.forEach((v) => { v.src = v.dataset.src; }); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target;
+    if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (!reduce) v.play().catch(() => {}); }
+    else v.pause();
+  }), { rootMargin: '200px 0px' });
+  vids.forEach((v) => io.observe(v));
+})();
+</script>
+</body>
+</html>
