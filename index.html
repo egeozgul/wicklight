@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><!-- v3-mobile: no pinch-zoom, notch-safe -->
+<meta name="theme-color" content="#07090e"><meta name="mobile-web-app-capable" content="yes"><!-- v3-mobile -->
+<title>Wicklight — The Long Night</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 1l5 7-5 7-5-7z%22 fill=%22%23f5b94a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="light.css">
+<link rel="stylesheet" href="world.css">
+<link rel="stylesheet" href="flyer.css">
+<link rel="stylesheet" href="life.css">
+<link rel="stylesheet" href="progress.css">
+<link rel="stylesheet" href="mobile.css"><!-- v3-mobile -->
+</head>
+<body>
+<canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+<div id="hurt"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><clipPath id="halfclip"><rect x="-1" y="-1" width="5.5" height="11"/></clipPath></defs>
+</svg>
+
+<!-- ============================================================ title -->
+<div id="title" class="screen hidden">
+  <div class="tbg">
+    <div class="sky"></div><div class="stars"></div><div class="shard"></div>
+    <div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div><div class="layer l4"></div>
+    <i class="glint g1"></i><i class="glint g2"></i><i class="glint g3"></i><i class="glint g4"></i>
+    <div class="embers" id="embers"></div>
+  </div>
+  <div class="version">v3 · co-op 1–5</div>
+  <div class="title-wrap">
+    <div class="brand">
+      <div class="logo">WICKLIGHT</div>
+      <div class="logo-sub">The Long Night</div>
+      <p class="tagline">The sun has gone out. Carry your <b>Lumen</b> down through the strata, drive back the <b>Gloom</b>,
+        relight the three ancient <b>Shrines</b> — and bring the dawn home, together.</p>
+      <div class="pillars"><span>Light is life</span><span>Three strata deep</span><span>Glide &amp; grapple</span><span>Up to 5 friends</span></div>
+    </div>
+    <div class="card title-card">
+      <h2>Enter the night</h2>
+      <div class="sub">Join the world on this server.</div>
+      <label class="lbl" for="name">Your name</label>
+      <input id="name" type="text" maxlength="16" placeholder="Wanderer" autocomplete="off" spellcheck="false">
+      <button id="play" class="btn primary">Play</button>
+      <button id="solo" class="btn solo-btn">Play solo <small>no server needed</small></button>
+      <div class="btn-row net-row"><button id="host" class="btn">Host for friends</button><button id="join" class="btn">Join with code</button></div>
+      <div id="hostpanel" class="netpanel hidden">
+        <label class="lbl" for="hostworld">World to open</label>
+        <select id="hostworld"></select>
+        <button id="hostgo" class="btn primary">Open it to friends</button>
+        <div class="netnote">Your friends join with a room code. The world is saved online, so anyone who has played it can host it next time.</div>
+      </div>
+      <div id="joinpanel" class="netpanel hidden">
+        <label class="lbl" for="joincode">Room code from your host</label>
+        <input id="joincode" type="text" maxlength="8" placeholder="K7M2QP" autocomplete="off" spellcheck="false">
+        <button id="joingo" class="btn primary">Join</button>
+      </div>
+      <div class="btn-row"><button id="t-howto" class="btn">How to play</button><button id="t-settings" class="btn">Settings</button></div>
+      <div id="status"></div>
+      <div class="serverline" id="serverline"></div>
+    </div>
+  </div>
+  <div class="tipbar"><b>TIP</b><span id="tiptext"></span></div>
+</div>
+
+<!-- ============================================================ loading / status -->
+<div id="loading" class="screen hidden">
+  <div class="loader"><i></i></div>
+  <div id="loadtext">Connecting…</div>
+  <div id="loadtip"></div>
+</div>
+
+<!-- ============================================================ HUD -->
+<div id="hud" class="hidden">
+  <div id="tags"></div>
+  <div id="crosshair"></div>
+  <div id="target"></div>
+  <div id="compass" class="off">
+    <div class="dial"><div id="arrow"><svg viewBox="0 0 38 38"><path d="M19 4 L26 24 L19 20 L12 24 Z" fill="#ffcf7a" stroke="#1a1006" stroke-width="1"/><circle cx="19" cy="19" r="2" fill="#fff3d0"/></svg></div></div>
+    <div class="cdata"><span id="cdist">—</span><span id="cdepth"></span></div>
+  </div>
+  <div id="objective" class="hidden">
+    <div class="obj-head"><span id="objNum">Objective</span><span class="shrines" id="shrines"><i title="Mossdeep Shrine"></i><i title="Crystal Shrine"></i><i title="Molten Shrine"></i></span></div>
+    <div id="objTitle"></div>
+    <div id="objDetail"></div>
+  </div>
+  <div id="toasts"></div>
+  <div id="banner"><div class="rule"></div><div class="bt" id="bannerText"></div><div class="rule"></div></div>
+  <div id="pickups"></div>
+  <div id="chat"><div id="chatlog"></div><input id="chatinput" class="hidden" maxlength="200" autocomplete="off" spellcheck="false"></div>
+  <div id="heldname"></div>
+  <div class="hud-bottom">
+    <div class="vitals">
+      <div id="hearts"></div>
+      <div id="modeTag">Creative</div>
+      <div class="lumen" id="lumen"><div class="gem"></div><div class="bar"><div class="fill" id="lumenFill"></div><div class="ticks"></div></div><span class="num" id="lumenNum">100</span></div>
+    </div>
+    <div class="hotrow">
+      <div id="hotbar"></div>
+      <div id="flare" class="ready" title="Flare (Q) — costs 25 Lumen"><div class="core"></div><span class="k">Q</span></div>
+    </div>
+  </div>
+  <div id="flight" class="off">
+    <div class="fl-row">
+      <div class="fl-big"><span id="flSpd">0.0</span><small>m/s air</small><em id="flKmh">0 km/h</em></div>
+      <div class="fl-col">
+        <div class="fl-kv"><b>ALT</b><span id="flAlt">0 m</span></div>
+        <div class="fl-kv"><b>V/S</b><span id="flVs">0.0</span></div>
+        <div class="fl-kv"><b>RPM</b><span id="flRpm">0</span></div>
+      </div>
+      <div class="fl-att" title="Bank angle and yaw string"><div id="flHorizon"></div><div id="flString"></div><span id="flBank">0°</span></div>
+      <div class="fl-thr" title="Throttle (R / F, mouse wheel)"><div id="flThr"></div><span>THR</span></div>
+    </div>
+    <div id="flStall">STALL</div>
+    <div class="fl-keys"><kbd>S</kbd>/<kbd>W</kbd> elevator · <kbd>A</kbd>/<kbd>D</kbd> warp + rudder · <kbd>R</kbd>/<kbd>F</kbd> throttle · <kbd>V</kbd> <span id="flView">pilot view</span> · <kbd>X</kbd> climb out</div>
+  </div>
+  <div id="fps"></div>
+  <div id="debug" class="hidden"></div>
+</div>
+
+<!-- ============================================================ inventory + crafting -->
+<div id="inv" class="screen hidden">
+  <div class="inv-wrap">
+    <div class="card">
+      <div class="inv-head"><h2>Inventory</h2><span class="hint">E / Esc to close</span></div>
+      <div class="sectlbl">Backpack</div>
+      <div class="grid9" id="invBack"></div>
+      <div class="sep"></div>
+      <div class="sectlbl">Hotbar</div>
+      <div class="grid9" id="invHotbar"></div>
+      <div class="inv-foot">
+        <div class="stats"><span>Health <b id="invHp">20</b></span><span>Lumen <b id="invLumen">100</b></span><span id="invMode"></span></div>
+        <div id="trash" title="Drop the held stack here to discard it">Discard</div>
+      </div>
+      <div class="inv-foot"><span class="hint">click: pick up / place · right-click: half / one · shift-click: move · 1–9: to hotbar</span>
+      </div>
+    </div>
+    <div class="card craft">
+      <div class="inv-head"><h2>Crafting</h2><span class="hint" id="craftCount"></span></div>
+      <div class="craft-tabs"><button id="tabAll" class="on">All recipes</button><button id="tabCan">Craftable</button></div>
+      <div id="recipes"></div>
+      <div class="foot">click: craft 1 · shift-click: craft max</div>
+    </div>
+  </div>
+</div>
+<div id="held" class="hidden"><div class="ico"></div><span class="cnt"></span></div>
+<div id="tip" class="hidden"><div class="t"></div><div class="k"></div><div class="d"></div><div class="x"></div></div>
+
+<!-- ============================================================ pause -->
+<div id="pause" class="screen hidden">
+  <div class="card">
+    <h2>Paused</h2>
+    <div class="sub">The night waits for no one.</div>
+    <button id="resume" class="btn primary">Resume</button>
+    <button id="p-settings" class="btn">Settings</button>
+    <button id="p-howto" class="btn">How to play</button>
+    <button id="p-leave" class="btn">Leave world</button>
+  </div>
+</div>
+
+<!-- ============================================================ settings -->
+<div id="settings" class="screen modal hidden">
+  <div class="card">
+    <button class="close-x" data-close="settings">✕</button>
+    <h2>Settings</h2>
+    <div class="sub">Saved on this device.</div>
+    <div class="set-grid">
+      <div class="set-head">Graphics</div>
+      <div><label class="lbl">Render distance</label><div class="range"><input id="s-view" type="range" min="4" max="16" step="1"><span class="val" id="s-view-v"></span></div></div>
+      <div><label class="lbl">Field of view</label><div class="range"><input id="s-fov" type="range" min="55" max="105" step="1"><span class="val" id="s-fov-v"></span></div></div>
+      <div><label class="lbl">Render scale</label><div class="range"><input id="s-scale" type="range" min="0.5" max="1" step="0.05"><span class="val" id="s-scale-v"></span></div></div>
+      <div><label class="check"><input id="s-aa" type="checkbox"> Anti-aliasing (after reload)</label></div>
+      <div><label class="check"><input id="s-waves" type="checkbox"> 3D sea waves</label></div>
+      <div><label class="lbl">Wave quality</label><div class="range"><input id="s-waveq" type="range" min="1" max="3" step="1"><span class="val" id="s-waveq-v"></span></div></div>
+      <div class="set-head">Controls</div>
+      <div class="full"><label class="lbl">Mouse sensitivity</label><div class="range"><input id="s-sens" type="range" min="0.2" max="3" step="0.05"><span class="val" id="s-sens-v"></span></div></div>
+      <div class="set-head">Audio</div>
+      <div class="full"><label class="lbl">Master volume</label><div class="range"><input id="s-vmaster" type="range" min="0" max="100" step="1"><span class="val" id="s-vmaster-v"></span></div></div>
+      <div><label class="lbl">Music</label><div class="range"><input id="s-vmusic" type="range" min="0" max="100" step="1"><span class="val" id="s-vmusic-v"></span></div></div>
+      <div><label class="lbl">Effects</label><div class="range"><input id="s-vsfx" type="range" min="0" max="100" step="1"><span class="val" id="s-vsfx-v"></span></div></div>
+    </div>
+    <button class="btn primary" data-close="settings">Done</button>
+  </div>
+</div>
+
+<!-- ============================================================ how to play -->
+<div id="howto" class="screen modal hidden">
+  <div class="card">
+    <button class="close-x" data-close="howto">✕</button>
+    <h2>How to play</h2>
+    <div class="sub">Survive the Long Night and bring back the sun.</div>
+    <div class="howto-grid">
+      <section><h3><i class="glyph lumen"></i>Lumen</h3><p>Your inner light. It <b>refills in light</b> and <b>drains in darkness</b> — about a minute from full to empty. At zero the Gloom starts to hurt you. Keep a <b>Lantern in your hotbar</b>, place Torches and Lamps, and never wander the dark empty-handed.</p></section>
+      <section><h3><i class="glyph strata"></i>The Strata</h3><p>Below the surface lie three layers: green <b>Mossdeep</b>, violet <b>Crystal Veins</b> and the black-and-fire <b>Molten Root</b>. Each is darker, stranger and richer — better ore needs a better pickaxe.</p></section>
+      <section><h3><i class="glyph gloom"></i>The Gloom</h3><p><b>Gloomlings</b> and <b>Shades</b> spawn in darkness and fear the light: they burn in sunlight and avoid lit areas. Light your bases and paths. Gentle <b>Wisps</b> drift in the caves — catch one for Lumen and Wisp Essence.</p></section>
+      <section><h3><i class="glyph flare"></i>Flare</h3><p>Press <kbd>Q</kbd> to spend <b>25 Lumen</b> on a burst of light that scorches nearby Gloom, knocks it back and sends it fleeing. Short cooldown — watch the ring next to your hotbar.</p></section>
+      <section><h3><i class="glyph shrine"></i>Shrines</h3><p>Craft a <b>Heart</b> in each stratum and offer it at that layer's Shrine, <b>in order</b>. They grant the whole team a <b>Glider</b>, a <b>Grapple</b> and finally the <b>Sun Shard</b>. Follow the compass at the top of the screen.</p></section>
+      <section><h3><i class="glyph goal"></i>Bring the dawn</h3><p>Carry the Sun Shard back to the <b>Dawn Altar</b> atop the Sunspire at spawn to end the Long Night. Die and you keep your items — you rise at your <b>Hearth</b> or the Sunspire.</p></section>
+      <section class="wide"><h3><i class="glyph flyer"></i>The Wright Flyer</h3><p>Craft the <b>1903 Flyer</b> (8 Dark Planks, 10 White Wool for the muslin, 6 Iron Ingots for the engine, 8 Sticks) and <b>right-click on open ground</b> — it needs room for its 12 m wing. It rolls off a launch dolly: open the throttle (<kbd>R</kbd> / wheel), and at about <b>11 m/s pull back</b> (<kbd>S</kbd>) to lift off. <kbd>W</kbd>/<kbd>S</kbd> move the canard elevator — the Flyer is <b>unstable in pitch</b>, so fly it constantly. <kbd>A</kbd>/<kbd>D</kbd> warp the wings and swing the rudders together, like the pilot's hip cradle: bank to turn, then level out. Cut the throttle and the nose rises toward a <b>stall</b> unless you push it down. Land gently on the skids (sink under ~3 m/s), stop, then <kbd>X</kbd> to climb out. <kbd>V</kbd> swaps the chase and pilot views; the mouse looks around. <b>Aim at open water</b> and right-click to set her down on <b>floats</b>: <kbd>A</kbd>/<kbd>D</kbd> steer with the water rudders, open the throttle and lift off at ~13 m/s after a longer run; land back on the water, coast to a stop and <kbd>X</kbd> to swim off.</p></section>
+    </div>
+    <div class="controls">
+      <div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>move</span></div>
+      <div><span><kbd>Space</kbd></span><span>jump · swim · glide</span></div>
+      <div><span><kbd>Shift</kbd></span><span>sneak</span></div>
+      <div><span><kbd>Ctrl</kbd> / 2×<kbd>W</kbd></span><span>sprint</span></div>
+      <div><span>Left click</span><span>mine · attack</span></div>
+      <div><span>Right click</span><span>place · use</span></div>
+      <div><span><kbd>1</kbd>–<kbd>9</kbd> / wheel</span><span>hotbar</span></div>
+      <div><span><kbd>E</kbd></span><span>inventory &amp; crafting</span></div>
+      <div><span><kbd>Q</kbd></span><span>flare</span></div>
+      <div><span><kbd>T</kbd> / <kbd>Enter</kbd></span><span>chat · <kbd>/</kbd> command</span></div>
+      <div><span><kbd>F</kbd></span><span>fly (creative)</span></div>
+      <div><span>Flyer: <kbd>S</kbd>/<kbd>W</kbd> · <kbd>A</kbd>/<kbd>D</kbd></span><span>elevator · warp</span></div>
+      <div><span>Flyer: <kbd>R</kbd>/<kbd>F</kbd> · <kbd>V</kbd> · <kbd>X</kbd></span><span>throttle · view · exit</span></div>
+      <div><span><kbd>F3</kbd> · <kbd>Esc</kbd></span><span>stats · pause</span></div>
+    </div>
+    <section class="wide"><h3><i class="glyph flyer"></i>Xbox controller</h3><p>Plug it in and press <kbd>A</kbd> or <kbd>Menu</kbd> on the pause screen to play without the mouse. <b>On foot:</b> left stick moves, right stick looks, <kbd>A</kbd> jump, <kbd>B</kbd> sneak, <kbd>LS</kbd> click sprint, <kbd>RT</kbd> mine / attack, <kbd>LT</kbd> place / use, <kbd>LB</kbd>/<kbd>RB</kbd> hotbar, <kbd>Y</kbd> inventory (<kbd>Y</kbd>/<kbd>B</kbd> close), <kbd>X</kbd> flare, <kbd>View</kbd> chat, d-pad ↓ creative fly, <kbd>Menu</kbd> pause. <b>Flyer:</b> left stick flies (pull back = nose up, sideways = warp + rudder), <kbd>RT</kbd>/<kbd>LT</kbd> throttle up / down, right stick looks, <kbd>Y</kbd> view, <kbd>B</kbd> climb out. It rumbles on landings, crashes, stalls and hits.</p></section>
+  </div>
+</div>
+
+<!-- ============================================================ death -->
+<div id="death" class="screen hidden">
+  <div class="dt">You fell</div>
+  <div id="deathCause"></div>
+  <div class="note">Your belongings are safe. You will rise at your Hearth, or at the Sunspire.</div>
+  <button id="respawn" class="btn primary">Rise again</button>
+</div>
+
+<!-- ============================================================ victory -->
+<div id="victory" class="screen hidden">
+  <div class="dawn"></div><div class="aurora"></div>
+  <div class="vic">
+    <div class="vt">The Long Night has ended</div>
+    <div class="vs">The Sun Shard blazes on the Dawn Altar and light pours back across the strata. The Gloom retreats to the deepest dark.</div>
+    <div class="credits"><div class="roll" id="roll"></div></div>
+    <button id="vicClose" class="btn primary">Greet the dawn</button>
+  </div>
+</div>
+
+<!-- ============================================================ disconnect / fatal -->
+<div id="fatal" class="screen hidden"><div class="card" id="fatalmsg"></div></div>
+
+<script src="wl.js"></script>
+<script src="audio.js"></script>
+<script src="mobile.js"></script><!-- v3-mobile: before ui.js (seeds the Phone graphics preset) -->
+<script src="net.js"></script>
+<script src="ui.js"></script>
+<script src="light.js"></script>
+<script src="world.js"></script>
+<script src="flyer.js"></script>
+<script src="life.js"></script>
+<script src="progress.js"></script>
+</body>
+</html>

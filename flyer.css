@@ -1,0 +1,75 @@
+/* Wicklight v3 — flyer workstream styles (flight school, tips, stall warning, race strip, Hangar panel) */
+.fl-card { position: fixed; background: rgba(10, 12, 18, .82); border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 16px 13px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .45); pointer-events: none; transition: opacity .35s, transform .35s; z-index: 6; }
+.fl-card.off { opacity: 0; transform: translateY(8px); }
+.fl-card.pop { animation: flpop .45s ease both; }
+@keyframes flpop { 0% { transform: translateY(8px) scale(.98); opacity: .3; } 100% { transform: none; opacity: 1; } }
+
+#flSchool { left: 18px; top: 50%; margin-top: -90px; width: 310px; }
+.fl-sh { display: flex; justify-content: space-between; align-items: baseline; }
+.fl-tag { font: 700 10px var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+#flSchStep { font: 11px var(--mono); color: var(--muted); }
+.fl-dots { display: flex; gap: 5px; margin: 8px 0 9px; }
+.fl-dots i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 230, 190, .14); transition: background .3s; }
+.fl-dots i.ok { background: var(--green); }
+.fl-dots i.on { background: var(--gold); box-shadow: 0 0 8px var(--gold-glow); }
+.fl-st { font: 600 17px/1.2 var(--serif); letter-spacing: .06em; color: var(--text); }
+.fl-sx { margin-top: 4px; font-size: 13px; line-height: 1.45; color: #d9d1c1; }
+.fl-live { margin-top: 8px; font: 13px var(--mono); color: var(--gold); min-height: 1em; }
+
+#flTip { left: 50%; bottom: calc(var(--slot) + 110px); width: min(560px, 80vw); margin-left: calc(min(560px, 80vw) / -2); border-color: rgba(255, 150, 90, .4); }
+.fl-tt { font: 700 12px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: #ffb07a; }
+
+#flWarn { position: fixed; right: 18px; bottom: 160px; min-width: 330px; text-align: center; padding: 6px 12px; border-radius: 9px;
+  font: 700 13px var(--sans); letter-spacing: .08em; pointer-events: none; transition: opacity .2s; }
+#flWarn.off { opacity: 0; }
+#flWarn.near { color: #2b1700; background: #ffb547; box-shadow: 0 0 18px rgba(255, 170, 60, .35); }
+#flWarn.stall { color: #fff; background: #c0352a; animation: flstall .5s steps(2) infinite; }
+
+#flRace { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); display: flex; align-items: baseline; gap: 12px; padding: 7px 16px;
+  border-radius: 12px; background: rgba(10, 12, 18, .78); border: 1px solid rgba(255, 200, 110, .35); pointer-events: none; transition: opacity .3s; }
+#flRace.off { opacity: 0; }
+#flRace .fl-rl { font: 700 10px var(--sans); letter-spacing: .18em; color: var(--muted); }
+#flRace b { font: 700 18px var(--mono); color: var(--gold); }
+#flRace .fl-rt { font: 700 22px var(--mono); color: var(--text); min-width: 92px; text-align: right; }
+#flRace #flRaceD { font: 12px var(--mono); color: var(--muted); min-width: 70px; }
+#flRace.fin { border-color: var(--green); }
+#flRace.fin b { color: var(--green); }
+
+body.fl-panel #pause { display: none !important; }
+#flHangar { z-index: 30; background: rgba(4, 5, 8, .55); }
+.fl-hcard { width: min(980px, 94vw); max-height: 88vh; overflow: auto; padding: 22px 26px 24px; }
+.fl-hhead { display: flex; justify-content: space-between; align-items: flex-start; }
+.fl-hhead .sub { margin-bottom: 6px; }
+.fl-x { background: none; border: 1px solid var(--line-2); color: var(--muted); width: 34px; height: 34px; border-radius: 9px; font-size: 22px; line-height: 1; cursor: pointer; }
+.fl-x:hover { color: var(--text); border-color: var(--gold); }
+.fl-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.fl-up { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255, 235, 200, .03); margin-bottom: 7px; }
+.fl-up.has { border-color: rgba(159, 224, 138, .35); background: rgba(159, 224, 138, .05); }
+.fl-up .ico { width: 36px; height: 36px; flex: none; background-size: contain; background-repeat: no-repeat; border-radius: 6px; background-color: rgba(0, 0, 0, .3); }
+.fl-ut { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.fl-ut b, .fl-mt b, .fl-paint b { font-size: 14px; }
+.fl-ut small, .fl-mt small, .fl-paint small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.fl-up .btn, .fl-m .btn { width: auto; margin: 0; padding: 7px 14px; flex: none; }
+.fl-up .fl-st, .fl-m .fl-st { font: 600 11px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); flex: none; }
+.fl-up .fl-st.ok { color: var(--green); }
+.fl-m .fl-st.warn { color: #ff8a5c; }
+.fl-paint { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fl-paint > div { flex: 1; display: flex; flex-direction: column; min-width: 180px; }
+.fl-sw { width: 44px; height: 30px; border-radius: 7px; border: 1px solid var(--line-2); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .18); }
+.fl-pal { display: flex; gap: 5px; flex: none !important; flex-direction: row !important; min-width: 0 !important; }
+.fl-pal i { width: 16px; height: 16px; border-radius: 4px; opacity: .45; }
+.fl-pal i.on { opacity: 1; outline: 2px solid var(--gold); outline-offset: 1px; }
+.fl-m { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--line); margin-bottom: 7px; border-left-width: 3px; }
+.fl-m.fuel { border-left-color: #ffc24a; }
+.fl-m.rescue { border-left-color: #ff6b4a; }
+.fl-mt { flex: 1; display: flex; flex-direction: column; }
+.fl-m .btn.on { border-color: var(--gold); color: var(--gold); }
+.fl-empty { color: var(--dim); font-size: 13px; padding: 6px 2px; }
+.fl-note { color: var(--dim); font-size: 12px; margin-top: 8px; }
+.fl-board { width: 100%; border-collapse: collapse; font-size: 13px; }
+.fl-board td { padding: 5px 6px; border-bottom: 1px solid var(--line); }
+.fl-board td.r { width: 26px; color: var(--muted); font-family: var(--mono); }
+.fl-board td.t { text-align: right; font-family: var(--mono); color: var(--gold); }
+.fl-board tr:first-child td.t { color: #ffe2a0; font-weight: 700; }
+@media (max-width: 860px) { .fl-cols { grid-template-columns: 1fr; } }
