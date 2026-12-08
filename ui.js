@@ -235,6 +235,7 @@
     const name = ($('name').value.trim() || 'Wanderer').slice(0, 16);
     S.name = name; store.set('name', name); players.add(name);
     if (window.WLNet) WLNet.playerName = name;
+    if (window.WLStats) WLStats.starting(mode === false ? 'server' : mode === true ? 'solo' : String(mode).split(':')[0]);
     started = true;
     sfx('ui_click');
     voidc('st_start', name, url, S.view);
@@ -289,6 +290,7 @@
     });
   }
   function bindSettings() {
+    if (window.WLStats) { const c = $('s-stats'); c.checked = WLStats.enabled(); c.onchange = () => WLStats.setEnabled(c.checked); }
     bindRange('s-view', 'view', (x) => x + ' ch', (x) => { if (started) voidc('st_set_view', x); });
     bindRange('s-fov', 'fov', (x) => x + '°', (x) => voidc('st_set_fov', x));
     bindRange('s-sens', 'sens', (x) => x.toFixed(2), (x) => voidc('st_set_sens', x));

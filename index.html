@@ -181,6 +181,8 @@
       <div class="full"><label class="lbl">Master volume</label><div class="range"><input id="s-vmaster" type="range" min="0" max="100" step="1"><span class="val" id="s-vmaster-v"></span></div></div>
       <div><label class="lbl">Music</label><div class="range"><input id="s-vmusic" type="range" min="0" max="100" step="1"><span class="val" id="s-vmusic-v"></span></div></div>
       <div><label class="lbl">Effects</label><div class="range"><input id="s-vsfx" type="range" min="0" max="100" step="1"><span class="val" id="s-vsfx-v"></span></div></div>
+      <div class="full"><label class="statchk"><input id="s-stats" type="checkbox"> Share anonymous play stats
+        <small>Your name, a country guessed from your time zone, device type and play time help improve the game. No IP address or location is stored.</small></label></div>
     </div>
     <button class="btn primary" data-close="settings">Done</button>
   </div>
@@ -247,6 +249,7 @@
 <script src="audio.js"></script>
 <script src="mobile.js"></script><!-- v3-mobile: before ui.js (seeds the Phone graphics preset) -->
 <script src="net.js"></script>
+<script src="stats.js"></script>
 <script src="ui.js"></script>
 <script src="light.js"></script>
 <script src="world.js"></script>

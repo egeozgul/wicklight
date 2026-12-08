@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wicklight · Play stats</title>
+<meta name="description" content="How many people play Wicklight, where from and on what, month by month.">
+<style>
+.viz-root { color-scheme: dark; --surface-0: #0b0b12; --surface-1: #15151d; --line: #2a2a36; --track: #22222c;
+  --text-primary: #efece6; --text-secondary: #9d9aa6; --gold: #ffc86e; --series-1: #d28e05; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; color: var(--text-primary); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: radial-gradient(1200px 500px at 30% -10%, rgba(255, 170, 80, 0.13), transparent 70%), var(--surface-0); }
+main { max-width: 1120px; margin: 0 auto; padding: 36px 24px 64px; }
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.logo { font: 700 34px/1 Georgia, "Times New Roman", serif; letter-spacing: 0.16em; color: var(--gold);
+  background: linear-gradient(180deg, #fff3d8, #ffc86e 55%, #e58a2e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.logo-sub { color: var(--text-secondary); letter-spacing: 0.3em; font: 13px Georgia, serif; text-transform: uppercase; margin-top: 6px; }
+a.play { display: inline-block; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-weight: 650; letter-spacing: 0.04em; color: #1a1206;
+  background: linear-gradient(180deg, #ffd58c, #f0a443); box-shadow: 0 4px 18px rgba(240, 164, 67, 0.25); }
+.filters { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; color: var(--text-secondary); font-size: 13px; }
+select { background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: 13px system-ui, sans-serif; }
+.live { margin-left: auto; font-size: 12px; } .live i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3ccf7a; margin-right: 6px; vertical-align: 1px; }
+h2 { font-size: 15px; margin: 0 0 12px; } h2 span { color: var(--text-secondary); font-weight: 400; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.tile, .card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.tile .v { font-size: 30px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.tile .k { color: var(--text-secondary); font-size: 12.5px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.bars { display: grid; grid-template-columns: minmax(70px, max-content) 1fr minmax(28px, max-content); gap: 6px 10px; align-items: center; }
+.bars .l { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+.bars .t { position: relative; height: 18px; background: var(--track); border-radius: 4px; }
+.bars .b { position: absolute; inset: 0 auto 0 0; background: var(--series-1); border-radius: 4px; min-width: 2px; }
+.bars .n { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.bars .t:hover .b, .cols .c:hover .b { filter: brightness(1.15); }
+.cols { display: flex; align-items: flex-end; gap: 2px; height: 170px; padding-top: 18px; border-bottom: 1px solid var(--line); }
+.cols .c { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; max-width: 64px; cursor: default; }
+.cols .c .b { width: 70%; background: var(--series-1); border-radius: 4px 4px 0 0; min-height: 2px; }
+.cols .c .n { font-size: 12px; color: var(--text-secondary); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+.cols .c.sel .b { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 3px var(--gold); }
+.colx { display: flex; gap: 2px; } .colx div { flex: 1; max-width: 64px; text-align: center; color: var(--text-secondary); font-size: 11.5px; padding-top: 4px; }
+.empty { color: var(--text-secondary); padding: 8px 0; }
+details { margin-top: 10px; color: var(--text-secondary); font-size: 12.5px; } summary { cursor: pointer; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-top: 8px; }
+th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--line); } th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-secondary); font-weight: 500; } td { color: var(--text-primary); }
+#tip { position: fixed; pointer-events: none; background: #1d1d27; color: var(--text-primary); border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 9px; font-size: 12.5px; box-shadow: 0 6px 20px rgba(0,0,0,.4); display: none; z-index: 9; max-width: 320px; }
+footer { color: var(--text-secondary); font-size: 12px; margin-top: 22px; line-height: 1.5; }
+footer a { color: var(--gold); }
+@media (max-width: 820px) { .tiles { grid-template-columns: 1fr 1fr; } .grid, .grid3 { grid-template-columns: 1fr; } }
+</style></head>
+<body class="viz-root"><main>
+<header>
+  <div><div class="logo">WICKLIGHT</div><div class="logo-sub">Play stats</div></div>
+  <a class="play" href="../">▶ Play Wicklight</a>
+</header>
+<div class="filters"><label for="scope">Showing</label><select id="scope"></select><span class="live" id="live"></span></div>
+<div class="tiles" id="tiles"></div>
+<div class="grid">
+  <div class="card"><h2>Players per month</h2><div id="mPlayers"></div></div>
+  <div class="card"><h2>Hours played per month</h2><div id="mHours"></div></div>
+</div>
+<div class="grid">
+  <div class="card"><h2>Where players are <span>· guessed from time zone</span></h2><div id="countries"></div></div>
+  <div class="card"><h2>How far players get <span>· players reaching each step</span></h2><div id="reach"></div></div>
+</div>
+<div class="grid3">
+  <div class="card"><h2>Device</h2><div id="types"></div></div>
+  <div class="card"><h2>Operating system</h2><div id="os"></div></div>
+  <div class="card"><h2>Browser</h2><div id="br"></div></div>
+</div>
+<div class="grid">
+  <div class="card"><h2>How people play <span>· sessions</span></h2><div id="modes"></div></div>
+  <div class="card"><h2>Adventures <span>· totals</span></h2><div id="adv"></div></div>
+</div>
+<div class="card"><h2>Month by month</h2><div id="table"></div></div>
+<footer>Totals only: no names or personal details are shown here. Players are counted anonymously by the game; a player's
+  country is guessed from their time zone, never from their location or IP address. Anyone can turn this off in the game's Settings.
+  <br><a href="https://github.com/egeozgul/wicklight">About Wicklight</a></footer>
+</main><div id="tip"></div>
+<script>
+'use strict';
+const SRC = 'https://wicklight-9ef55a-default-rtdb.firebaseio.com/stats/public.json';
+const MS = [['lamplighter_talk', 'Talked to the Lamplighter'], ['beacon_lit', 'Lit a beacon'], ['fly_0', 'Flew the Flyer'], ['fly_1', 'Flew the Swallow'],
+  ['fly_2', 'Flew the Heron'], ['fly_3', 'Rode the balloon'], ['lore_found', 'Found lore'], ['tide_repelled', 'Survived a Gloom tide'],
+  ['hollow_open', 'Opened the Hollow'], ['progress_0', 'Relit a Shrine'], ['dawn', 'Brought the dawn']];
+const MODES = { solo: 'Solo', host: 'Hosted for friends', join: 'Joined a friend', server: 'Community server' };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (n) => Number(n || 0).toLocaleString();
+const hrs = (m) => m >= 120 ? (m / 60).toFixed(m >= 6000 ? 0 : 1) + ' h' : (m || 0) + ' min';
+let regionNames = null; try { regionNames = new Intl.DisplayNames([navigator.language || 'en'], { type: 'region' }); } catch (e) { /* */ }
+const flag = (cc) => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) + ' ' : '';
+const country = (cc) => { try { return /^[A-Z]{2}$/.test(cc) ? flag(cc) + regionNames.of(cc) : 'Unknown'; } catch (e) { return cc; } };
+const monthName = (ym, long) => { const [y, m] = ym.split('-'); return new Date(+y, +m - 1, 1).toLocaleDateString(undefined, long ? { month: 'long', year: 'numeric' } : { month: 'short', year: '2-digit' }); };
+
+const tip = $('tip');
+document.addEventListener('mousemove', (e) => {
+  const el = e.target.closest('[data-tip]');
+  if (!el) { tip.style.display = 'none'; return; }
+  tip.textContent = el.dataset.tip; tip.style.display = 'block';
+  tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+});
+
+function bars(id, rows, opts = {}) {   // rows: [label, value]; one series, so one colour and no legend
+  const el = $(id);
+  rows = rows.filter((r) => r[1] > 0);
+  if (!rows.length) { el.innerHTML = '<div class="empty">Nothing yet</div>'; return; }
+  const max = opts.max || Math.max(...rows.map((r) => r[1]), 1), total = opts.of || rows.reduce((a, r) => a + r[1], 0);
+  el.innerHTML = '<div class="bars">' + rows.map(([l, v]) => {
+    const pct = Math.round(100 * v / Math.max(total, 1));
+    return '<div class="l" title="' + esc(l) + '">' + esc(l) + '</div><div class="t" data-tip="' + esc(l + ': ' + fmt(v) + ' (' + pct + '%)') + '">' +
+      '<div class="b" style="width:' + (100 * v / max) + '%"></div></div><div class="n">' + esc(opts.label ? opts.label(v, pct) : fmt(v)) + '</div>';
+  }).join('') + '</div>';
+}
+function columns(id, months, key, label, tipFn) {
+  const el = $(id);
+  if (!months.length) { el.innerHTML = '<div class="empty">Nothing yet</div>'; return; }
+  const mx = Math.max(...months.map((m) => m[key]), 1);
+  el.innerHTML = '<div class="cols">' + months.map((m) => '<div class="c' + (m.ym === scope ? ' sel' : '') + '" data-ym="' + m.ym + '" data-tip="' + esc(tipFn(m)) + '">' +
+    '<div class="n">' + esc(label(m[key])) + '</div><div class="b" style="height:' + (100 * m[key] / mx) + '%"></div></div>').join('') + '</div>' +
+    '<div class="colx">' + months.map((m) => '<div>' + esc(monthName(m.ym)) + '</div>').join('') + '</div>';
+  for (const c of el.querySelectorAll('.c')) c.onclick = () => { scope = scope === c.dataset.ym ? 'all' : c.dataset.ym; $('scope').value = scope; render(); };
+}
+
+let data = {}, scope = 'all';
+function sumScope(prefix) {   // {suffix: total} over the selected month(s)
+  const out = {};
+  for (const [ym, m] of Object.entries(data)) if (scope === 'all' || scope === ym)
+    for (const [k, v] of Object.entries(m)) if (k.startsWith(prefix)) out[k.slice(prefix.length)] = (out[k.slice(prefix.length)] || 0) + v;
+  return Object.entries(out).sort((a, b) => b[1] - a[1]);
+}
+function render() {
+  const yms = Object.keys(data).sort();
+  const months = yms.map((ym) => ({ ym, players: data[ym].players || 0, new: data[ym].new || 0, sessions: data[ym].sessions || 0,
+    minutes: data[ym].minutes || 0, deaths: data[ym].deaths || 0, flights: data[ym].flights || 0 }));
+  const sel = $('scope'), prev = sel.value || scope;
+  sel.innerHTML = '<option value="all">All time</option>' + yms.slice().reverse().map((ym) => '<option value="' + ym + '">' + esc(monthName(ym, true)) + '</option>').join('');
+  sel.value = yms.includes(prev) || prev === 'all' ? prev : 'all'; scope = sel.value;
+  const S = scope === 'all' ? months.reduce((a, m) => { for (const k in m) if (k !== 'ym') a[k] = (a[k] || 0) + m[k]; return a; }, {}) : months.find((m) => m.ym === scope) || {};
+  const allPlayers = months.reduce((a, m) => a + m.new, 0);
+  const label = scope === 'all' ? 'all time' : monthName(scope, true);
+  $('tiles').innerHTML = [
+    [scope === 'all' ? allPlayers : S.players, scope === 'all' ? 'players all time' : 'players in ' + label],
+    scope === 'all' ? [(months[months.length - 1] || {}).players || 0, 'players ' + (months.length ? 'in ' + monthName(months[months.length - 1].ym, true) : 'this month')]
+      : [S.new, 'new players in ' + label],
+    [hrs(S.minutes), 'played' + (scope === 'all' ? ' in total' : ' in ' + label)],
+    [S.sessions, 'sessions' + (scope === 'all' ? ' in total' : ' in ' + label)],
+  ].map(([v, k]) => '<div class="tile"><div class="v">' + esc(typeof v === 'number' || v === undefined ? fmt(v) : v) + '</div><div class="k">' + esc(k) + '</div></div>').join('');
+  columns('mPlayers', months, 'players', fmt, (m) => monthName(m.ym, true) + ': ' + fmt(m.players) + ' players, ' + fmt(m.new) + ' new · click to focus');
+  columns('mHours', months, 'minutes', (v) => v >= 120 ? Math.round(v / 60) + 'h' : v + 'm', (m) => monthName(m.ym, true) + ': ' + hrs(m.minutes) + ' in ' + fmt(m.sessions) + ' sessions');
+  const base = scope === 'all' ? allPlayers : S.players;
+  bars('countries', sumScope('c_').map(([c, n]) => [country(c), n]).slice(0, 12));
+  bars('types', sumScope('d_').map(([k, n]) => [k[0].toUpperCase() + k.slice(1), n]));
+  bars('os', sumScope('os_')); bars('br', sumScope('br_'));
+  bars('modes', sumScope('m_').map(([k, n]) => [MODES[k] || k, n]));
+  const ms = Object.fromEntries(sumScope('ms_'));
+  bars('reach', MS.map(([k, l]) => [l, ms[k] || 0]), { max: Math.max(base, ...Object.values(ms), 1), of: Math.max(base, 1),
+    label: (v, pct) => fmt(v) + (base ? ' · ' + pct + '%' : '') });
+  bars('adv', [['Flights taken', S.flights || 0], ['Deaths in the dark', S.deaths || 0]]);
+  $('table').innerHTML = months.length ? '<table><tr><th>Month</th><th>Players</th><th>New</th><th>Sessions</th><th>Played</th><th>Flights</th><th>Deaths</th></tr>' +
+    months.slice().reverse().map((m) => '<tr><td>' + esc(monthName(m.ym, true)) + '</td><td>' + fmt(m.players) + '</td><td>' + fmt(m.new) + '</td><td>' + fmt(m.sessions) +
+      '</td><td>' + hrs(m.minutes) + '</td><td>' + fmt(m.flights) + '</td><td>' + fmt(m.deaths) + '</td></tr>').join('') + '</table>'
+    : '<div class="empty">No one has played yet. <a href="../" style="color:var(--gold)">Be the first.</a></div>';
+}
+$('scope').onchange = () => { scope = $('scope').value; render(); };
+async function load() {
+  try {
+    const r = await fetch(SRC, { cache: 'no-store' });
+    data = (await r.json()) || {};
+    $('live').innerHTML = '<i></i>Live · updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } catch (e) { $('live').textContent = 'Could not load the latest numbers'; }
+  render();
+}
+load(); setInterval(load, 60000);
+</script></body></html>

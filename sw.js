@@ -1,11 +1,11 @@
 // Keeps a copy of the game in the browser so the page opens (and solo play works) when the server is offline.
 // Network first, so a running server or a new upload always wins; the cache is only the fallback.
 'use strict';
-const CACHE = 'wicklight-v2';
+const CACHE = 'wicklight-v3';
 const CORE = [
   './', 'index.html', 'style.css', 'flyer.css', 'life.css', 'light.css', 'mobile.css', 'progress.css', 'world.css',
   'wl.js', 'audio.js', 'mobile.js', 'ui.js', 'light.js', 'world.js', 'flyer.js', 'life.js', 'progress.js',
-  'strata.js', 'strata.wasm', 'solo.js', 'strata-server.js', 'strata-server.wasm', 'net.js',
+  'strata.js', 'strata.wasm', 'solo.js', 'strata-server.js', 'strata-server.wasm', 'net.js', 'stats.js',
   'firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-database-compat.js',
 ];
 

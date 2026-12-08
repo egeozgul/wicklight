@@ -261,6 +261,7 @@
       p.catch((e) => { console.error('[net]', e); h.lost(e.message || String(e)); });
     },
     send(u8) { sendFn(u8); },
+    firebase: firebaseUp,   // {db, uid} once signed in (web/stats.js uses it too)
     hosting: () => hosting,
     joined: () => joined,
   };

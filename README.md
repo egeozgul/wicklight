@@ -7,7 +7,7 @@
 The sun has gone out. Carry your Lumen down through the strata, drive back the Gloom,
 relight the three ancient Shrines and bring the dawn home, together.
 
-### [▶ Play now](https://egeozgul.github.io/wicklight/)
+### [▶ Play now](https://egeozgul.github.io/wicklight/) · [📊 Play stats](https://egeozgul.github.io/wicklight/playstats/)
 
 <img src="media/balloon.jpg" alt="A Lantern Balloon beside the Sunspire, with forest and coast below" width="860">
 
@@ -53,6 +53,13 @@ Shared worlds are saved online, so **anyone who has played a world can host it n
 | **R / F**, **X** | Throttle or burner up/down, step out |
 
 A controller and touch screens work too.
+
+## 📊 Play stats & privacy
+
+The game counts plays anonymously so we can see how it's doing: your name, a country guessed from your time zone
+(never your location or IP address), device type, operating system, browser and play time.
+**Public totals, with no names,** are at [/playstats](https://egeozgul.github.io/wicklight/playstats/).
+To turn this off, open **Settings → Share anonymous play stats**.
 
 ## 🛠️ How it's made
 
